@@ -5,3 +5,4 @@ shapely>=2.0
 pyproj>=3.6
 pyshp>=2.3
 numpy>=1.24
+lxml>=5.0          # PVCollada export: XSD + Schematron validation

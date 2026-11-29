@@ -163,6 +163,27 @@ Reference implementation: `scripts/sites/route_d_cabling_sheets/` (README there 
 
 When the leader and the circuit table name different boards, use the board the cable physically reaches (named by the other circuits on it) and list the conflict in the QA report.
 
+## Exchange format and questions over the hierarchy
+
+**PVCollada 2.0** (the open PV layout format of pvlib, PVcase, PVsyst, DNV and Sandia) is the exchange file for every delivered site:
+
+```
+python scripts/pvc_export.py <converted_layouts/site> [<site> ...]
+```
+
+It writes `<site>/pvcollada/<site>.pvc2`, the zipped `.pvz2`, `pvc_export_report.md` and `pvc_warnings.csv`. The tree is transformer (station) > inverter > MPPT > DC combiner(s) > string > module positions on racks; racks are the drawn tables/trackers/structures (or each string outline when the site has no such layer).
+
+- **Validated offline** against the vendored PVCollada XSD and its three Schematron rule sets (`references/pvcollada/2.0`, see SOURCE.md). The file only gets its final name if it validates. Above 3,000 module positions the references rules run through an indexed equivalent (`pvgeo/pvc_refcheck.py`, which reads the same .sch file and refuses to run if it meets a rule it does not know).
+- **Every synthesized item has a warning code** (`WARNING_TEXT` in `pvgeo/pvcollada.py`): MPPTs, inverters added where the hierarchy has none, straight-line cable lengths, module positions inside racks, unknown component ratings, assumed tilt, provisional placement. Report them; never present the file as more than the drawing supports.
+- Component ratings, rack type, rows and tilt come from `<site>/config/pvc.json` (keys as `DEFAULT_CONFIG`). Fill it from the drawing's configuration table; leave unknowns out rather than guessing.
+- `racks_from_pvc2()` reads the footprints back; a round-trip IoU above 0.98 against the source layer is the check.
+
+**Questions** (`scripts/hierarchy_query.py`), the solar versions of the P&ID use cases:
+
+- `scope <site> <id>`: what an outage of an inverter, combiner or string takes out (strings, tables, modules, kWp), optionally as GeoJSON.
+- `gaps <site> <tags.csv>`: hierarchy against a SCADA/historian tag list; items with no tag and tags that match nothing. Names compare as letter/number tokens without leading zeros (`INV-01` = `Inv 1`, and `SBC1` never matches `SBC12`).
+- `diff <site_a> <site_b>`: two versions (design vs as-built, rev B vs C): added, removed, re-parented, child counts changed, moved more than N m.
+
 ## Correcting a provisional placement
 
 When the georeference rests on one published point (sites without survey data), open the exported KMZ in Fernando's DXF Georeferencer, KMZ mode (`R/kmz_align.R` in the georef project, an add-on that leaves the DXF app unchanged). The file loads what it needs, so from the project folder (RStudio or Positron):

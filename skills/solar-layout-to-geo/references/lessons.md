@@ -14,6 +14,7 @@ Read this before starting on a new site. It holds what the first eight sites tau
 6. Georeferencing lessons
 7. Performance and environment
 8. Site log
+9. Exchange formats and hierarchy questions (PVCollada, outage scope, tag gaps, revision diff)
 
 ---
 
@@ -164,3 +165,12 @@ Learned on the route D site (ten *Cableado corriente continua (BT) CTIN-nn* shee
 | PS IM2 Bufali-Palomar I y II, Bufali (Valencia), 11.3 MWp | GVA project PDF pp. 238-244: layout 1:2,000 + one stringing sheet per inverter, 123 layers, pages rotated 270° | A/B (layer structures, colour-fill groups, printed SBC labels) | 2 CIT, 6 inverters, 40 boxes (all drawn), 655 strings = structures, 19,650 modules: all equal to print. Similarity fit on 3 printed points, 0.93 m RMSE (EPSG:25830). |
 | Huévar II, Huévar del Aljarafe (Sevilla), 49.65 MWp | Junta project PDF p. 199, 1:3,500, flattened | C + printed box labels + dashed group cells | 14 CT, 252 named boxes, 2,448 trackers (= printed per subcampo), 127,296 modules; tracker-to-box derived (2,363 inside their group). Provisional one-point placement from the memoria (EPSG:25829). |
 | PSFV Mediterráneo IV, Monforte del Cid (Alicante), 40.55 MWp | GVA project Parte 2 (rev. Jan 2025): p. 12 layout + CT-coloured inset (1:5,000), p. 11 CT4.6 BT block (1:1,500), p. 8 coordinates; flattened | C (types by size, CT from inset, CT4.6 groups from outlines) | 8 CT, 607 structures (type counts = printed table), 1,953 strings of 28, 54,684 modules (printed 54,852; the table is inconsistent). CT read for 446 structures, derived for 161. CT4.6: 30 inverters, 334 strings in outlines (single-line 336). Similarity fit on 8 printed CTs, 0.01 m (EPSG:25830). |
+
+## 9. Exchange formats and hierarchy questions (from the P&ID side's DEXPI export)
+
+- The P&ID skill's DEXPI 2.0.1 export (upstream, Nov 2026) set the pattern: map to a recognised standard, validate offline in layers (schema, then model rules), never fail the main build on an export error, and log **every invented item with a code**. The solar equivalent is PVCollada 2.0 (`pvc_export.py`).
+- PVCollada needs things drawings never show (MPPT inputs, cable lengths, component ratings, module positions in a rack). Synthesize the minimum for a valid tree and code each one; the report's code table is the checklist for the reader.
+- The COLLADA 1.5 schema imports MathML and xml.xsd from w3.org. Offline, vendor a copy with the MathML element replaced by `xs:any` (PV files never use formulas) and a local xml.xsd stub; record the change in SOURCE.md.
+- The official references Schematron is quadratic (document-wide XPath per reference): 1 minute for 20k module positions, hours for 200k. Read the same .sch, check the same rules with dictionaries, refuse unknown rule shapes, and test both against a deliberately broken file.
+- Round trip: rack models are rounded to 0.1 m and placed with translate + rotate; IoU against the source tables was 0.987-0.997 on all eight sites.
+- Scanned and photographed prints are the next route: the P&ID skill's page preparation (classification, contrast boost, OCR cross-check, tiling) already handles scans and can be reused.
