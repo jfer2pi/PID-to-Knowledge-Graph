@@ -1,6 +1,6 @@
 # Lessons from real documents
 
-Read this before starting on a new site. It holds what the first eight sites taught, as rules to apply and as checks for what went wrong.
+Read this before starting on a new site. It holds what the first nine sites taught, as rules to apply and as checks for what went wrong.
 
 ## Contents
 1. Triage: which route a document needs
@@ -11,6 +11,7 @@ Read this before starting on a new site. It holds what the first eight sites tau
 5b. Route D lessons (per-station cabling sheets with leaders and a key plan)
 5c. Rolling the hierarchy up from its children
 5d. Colour-fill groups (Bufali-Palomar) and labelled boxes on a flattened sheet (Huévar II)
+5e. Photographed prints (Palmira I)
 6. Georeferencing lessons
 7. Performance and environment
 8. Site log
@@ -33,6 +34,7 @@ Spend the first ten minutes here. The wrong route wastes hours.
 | In printed text labels (`14-2-3`, `DCB 14-2`) on layered sheets | **B** |
 | Nowhere in layers or labels: only colours, outlines and schematics | **C** (by drawing style) |
 | In leader labels and a circuit table, one sheet per station, a shared key plan | **D** (leaders + key plan) |
+| Only a photo of a printed sheet | **E** (photo mosaic, section 5e): rows and totals yes, table splits and fields only with sharp close-ups |
 
 5. **Look for printed coordinates before asking the user for GCPs.** Grep the whole document for 6- and 7-digit numbers with decimals ("COORDENADAS", "UTM", "ETRS89", "X/Y"). Coordinate sheets often sit 10 to 30 pages after the layouts.
 6. **Render one sheet and zoom in on one tracker or table.** Ten seconds of looking saves a wrong assumption about how strings are drawn.
@@ -130,6 +132,19 @@ Learned on the route D site (ten *Cableado corriente continua (BT) CTIN-nn* shee
 - **Group outlines -> polygonize -> faces**, each face to its `INV-06-nn` label one to one, leftover faces (a group cut by a crossing outline) to the nearest label. The drawn groups (8-16 strings) disagreed with the BT single-line (18 x 12 + 12 x 10): follow the drawing and log it.
 - **Printed CT coordinates are CAD insertion points**: eight of them gave a 1 cm RMSE similarity fit at scale 1.0001.
 
+## 5e. Photographed prints (Palmira I)
+
+Phone photos of a laminated 1:2,000 sheet on a wall: one whole-sheet photo, six close-ups, one of the coordinate table. Code: `scripts/sites/palmira_i/` (rectify > mosaic > extract_rows > build_palmira).
+
+- **Rectify on the sheet frame, then register the close-ups to it.** Frame corners by a black-hat scan of the border and a RANSAC line per edge. Close-ups by SIFT + RANSAC homography onto the rectified sheet: 1,600 to 4,700 inliers, 1 to 2 px residuals. A close-up of a table full of small text (the coordinate table) found 25 inliers and was useless. Mosaic finest source first.
+- **Never trust the nominal sheet size for scale.** The frame was not the assumed A0 frame (the photographed frame works out to about 960 mm at 1:2,000). Take the scale from the drawing content: row pitch (printed 4.5 m, 10.86 px) and module width (table length steps of 2.747 px per module, 1.134 m) agreed within 0.4 %. Two independent measures along the two axes also check the rectification for anisotropy.
+- **Rows by demodulation, not by peaks.** Inter-row gaps are bright, narrow and vertically continuous (white top-hat 9x1, blur 1x21). Multiply by exp(-2πix/p0), blur (σ 20 px), take the phase: row centres where cos(2πx/p0 + φ) is at its minimum. The phase follows the ±2.5 % pitch drift a photo warp leaves. Get the sign right: the blur of G·e^{-iθ} carries +φ, so 1/p = 1/p0 + (dφ/dx)/2π.
+- **Presence by darkness against the local paper white**, not by contrast with the neighbouring gaps: labels written in the gaps between rows broke every contrast-based run.
+- **Table lengths quantise cleanly** (peaks at 88/175/255/336 px = 30/60/90/120 modules, length = A + B·n), so modules per run are reliable (98 % of the printed total). But A is small, so any two splits with the same module total have nearly the same length (120+60 = 90+90). At about 2.4 px per module the table ends, the module hatch and the drive lines (linked-row trackers like the DuraTrack HZ v3 draw a driveline across every row) look alike, and pooled break evidence did not separate them: table sizes came out 104/135/125/179 against the printed 126/97/83/235. Report table sizes as derived, and say so before anyone uses them.
+- **Field colours by CT did not survive the photos**: the per-run colour followed which photo it came from (white balance), not the legend. Split strings over the CTs with capacities in proportion to the printed inverter counts; plain nearest-CT gave 524 strings to one CT and 271 to another.
+- **A printed coordinate with no visible symbol**: the pole label sat at the start of a line; take the line end, call it provisional.
+- **What to ask for next time**: square-on shots in diffuse light (laminate glare), close-ups at 6 px per sheet mm or more, one straight-on shot per table.
+
 ## 6. Georeferencing lessons
 
 - **Look for surveyed points printed in the document** and find them on the drawing as feature intersections (`match_points.py`). At Arcos 2, "cruce zanja-DPH" meant the DC home-run trench or MV trench crossing a stream. That gave three automatic GCPs at 0.48 m RMSE.
@@ -139,6 +154,7 @@ Learned on the route D site (ten *Cableado corriente continua (BT) CTIN-nn* shee
 - **With no coordinates at all**, a published site centre (planning documents, archaeology reports, GEM) gives a *provisional* one-point placement. Label it provisional everywhere.
 - **The cloud workspace cannot reach OSM, Overpass or tile servers.** Do not plan on automatic matching against basemaps from here.
 - **A shared key plan is a common frame.** When every sheet carries the same key plan with its own block highlighted, place each sheet by the IoU of its tables against the highlight (0.83–0.94 on the route D site), then correct with a symbol drawn at true size in both, such as the station transformer: shifts of 0.3–7 m, after which east-west neighbours sat a uniform 1.5 m apart. The block outline alone is biased by its margin around the tables.
+- **Colombia**: MAGNA-SIRGAS with the old origins (false E/N 1,000,000): Oeste zone EPSG:3115 covers 75.58-78.58°W (Cali, Palmira); Bogotá zone EPSG:3116. Newer drawings may use the single national origin CTM12 (EPSG:9377, E about 4.6-5.2 million): the size of the printed X tells which.
 - **Elsewhere**: pick the WGS 84 UTM zone for the longitude (a national SIRGAS or ETRS frame is usually within a metre). GEM and WRI give a plant point; place the plant centroid on it and say it is provisional.
 
 - **Auto-aligning tracker rows to imagery**:
@@ -165,6 +181,7 @@ Learned on the route D site (ten *Cableado corriente continua (BT) CTIN-nn* shee
 | PS IM2 Bufali-Palomar I y II, Bufali (Valencia), 11.3 MWp | GVA project PDF pp. 238-244: layout 1:2,000 + one stringing sheet per inverter, 123 layers, pages rotated 270° | A/B (layer structures, colour-fill groups, printed SBC labels) | 2 CIT, 6 inverters, 40 boxes (all drawn), 655 strings = structures, 19,650 modules: all equal to print. Similarity fit on 3 printed points, 0.93 m RMSE (EPSG:25830). |
 | Huévar II, Huévar del Aljarafe (Sevilla), 49.65 MWp | Junta project PDF p. 199, 1:3,500, flattened | C + printed box labels + dashed group cells | 14 CT, 252 named boxes, 2,448 trackers (= printed per subcampo), 127,296 modules; tracker-to-box derived (2,363 inside their group). Provisional one-point placement from the memoria (EPSG:25829). |
 | PSFV Mediterráneo IV, Monforte del Cid (Alicante), 40.55 MWp | GVA project Parte 2 (rev. Jan 2025): p. 12 layout + CT-coloured inset (1:5,000), p. 11 CT4.6 BT block (1:1,500), p. 8 coordinates; flattened | C (types by size, CT from inset, CT4.6 groups from outlines) | 8 CT, 607 structures (type counts = printed table), 1,953 strings of 28, 54,684 modules (printed 54,852; the table is inconsistent). CT read for 446 structures, derived for 161. CT4.6: 30 inverters, 334 strings in outlines (single-line 336). Similarity fit on 8 printed CTs, 0.01 m (EPSG:25830). |
+| Celsia Solar Palmira I, Palmira (Valle del Cauca, Colombia), 24.53 MWp | 8 phone photos of the laminated 1:2,000 layout (no PDF) | E (photo mosaic) | 345 tracker rows, 44,470 modules and 1,482 strings (98 % of printed 45,270 / 1,509); 543 tables (printed 541) but sizes derived and off the printed mix; CT fields derived with capacities by printed inverter count. Provisional one-point placement on a printed pole coordinate (EPSG:3115). |
 
 ## 9. Exchange formats and hierarchy questions (from the P&ID side's DEXPI export)
 

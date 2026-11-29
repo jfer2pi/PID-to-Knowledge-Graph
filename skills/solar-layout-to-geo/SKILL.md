@@ -29,6 +29,7 @@ Scripts live in `scripts/` next to this file; call them by full path. Keep the w
 - **Route B, a set of labelled sheets** (e.g. a PVcase design package with one stringing sheet per inverter block): the hierarchy is printed as text labels (`14-2-3`, `DCB 14-2`) and the sheets are separate zoomed viewports. See "Route B" further down.
 - **Route C, flattened sheets** (no layers, no hierarchy labels, e.g. a PDFsam-merged execution project): objects are found by drawing style. See "Route C" further down.
 - **Route D, one cabling sheet per station with leaders and a key plan** (e.g. as-built DC cabling sheets, one per CTIN): the hierarchy is in leader labels (`CIRC. N1-09 a TA01-1-05`) and a circuit table; sheets may mix AutoCAD plots and outline-text re-prints. See "Route D" further down.
+- **Route E, a photo of a printed sheet** (phone photos of a laminated layout): rectify on the sheet frame, register close-ups by homography, read rows from the mosaic. Rows and module totals are reliable; table splits, fields and placement are derived. Reference: `scripts/sites/palmira_i/`, lessons section 5e.
 
 Probe first. `python ../pid-to-kg/scripts/probe_pdf.py <pdf> --work <work>/probe --pages <range>` classifies the pages, and `list_layers.py` on one sheet shows whether layers survived and whether the hierarchy lives in layer names or in labels.
 
